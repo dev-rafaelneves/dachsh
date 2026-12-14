@@ -1,0 +1,26 @@
+# Roadmap do Projeto — Dachsh
+
+Plano faseado para construir o **Dachsh** (PWA mobile-first, 100% local-first, feito sob medida para saúde e rotina de Dachshunds).
+
+- [x] **Fase 1 — Fundação, Identidade Visual & Onboarding** *(concluída)*
+  - Setup Vite + React + TypeScript + Tailwind CSS + Dexie (IndexedDB) + `vite-plugin-pwa`
+  - Design System Dachsh (creme, caramelo, terracota, verde-sálvia, modo claro/escuro, ilustrações SVG)
+  - Navegação mobile-first (bottom bar) + desktop (sidebar)
+  - Banco local Dexie preparado para 1 salsicha principal + opção discreta multi-pet
+  - Onboarding de 1 tela + botão "Testar com dados de exemplo"
+  - Tela de Configurações (perfil, tema, gestão de pets)
+- [x] **Fase 2 — Rotina Diária ("Hoje") + Peso & Alimentação** *(concluída)*
+  - Ações rápidas de 1 toque (passeio com presets 10/20/30 min, refeição, petisco, água, xixi/cocô, humor), desfazer instantâneo e linha do tempo editável por data
+  - Faixa de peso ideal automática por porte (Kaninchen / Miniatura / Padrão, editável) + gráfico interativo SVG de evolução + meta diária em gramas com histórico de 7 dias
+  - Testes automatizados (`Vitest` + `fake-indexeddb`) cobrindo helpers e persistência local
+- [ ] **Fase 3 — Saúde da Coluna (IVDD) & Carteira de Saúde**
+  - Check-in de mobilidade, registro de sinais específicos, checklist preventivo e guia de emergência
+  - Vacinas, vermífugo, antipulgas/carrapatos, medicações e consultas
+  - Alertas na tela Hoje + exportação `.ics` ("Adicionar à Agenda")
+- [ ] **Fase 4 — Documentos/Fotos, Gastos & Resumo pro Vet**
+  - Upload local de fotos/PDFs (com compressão leve) + visualizador
+  - Gastos por categoria e resumo mensal
+  - "Resumo pro Vet" imprimível / PDF
+- [ ] **Fase 5 — Backup JSON, Polimento PWA & Qualidade**
+  - Exportar e importar backup completo em JSON
+  - Revisão offline, instalação PWA no iOS/Android, acessibilidade e guia de publicação
