@@ -18,10 +18,11 @@ Plano faseado para construir o **Dachsh** (PWA mobile-first, 100% local-first, f
   - Carteira de saúde com 5 categorias (vacinas, vermífugo, antipulgas, medicações e consultas), renovação rápida e histórico completo
   - Alertas destacados na tela Hoje, badge de vencimentos na navegação e exportação `.ics` (RFC 5545) para Google/Apple Agenda
   - Testes automatizados (`Vitest` + `fake-indexeddb`) cobrindo alertas, `.ics` e persistência local
-- [ ] **Fase 4 — Documentos/Fotos, Gastos & Resumo pro Vet**
-  - Upload local de fotos/PDFs (com compressão leve) + visualizador
-  - Gastos por categoria e resumo mensal
-  - "Resumo pro Vet" imprimível / PDF
+- [x] **Fase 4 — Documentos/Fotos, Gastos & Resumo pro Vet** *(concluída)*
+  - Upload local offline no IndexedDB (fotos com compressão automática + PDFs até 6 MB), filtros por categoria e visualizador em tela cheia
+  - Gastos do pet por categoria, seletor mensal/acumulado, comparativo com mês anterior e distribuição visual
+  - "Resumo pro Vet" imprimível / salvar em PDF (`@media print`) + cópia em texto para WhatsApp, acessível em 1 toque
+  - Testes automatizados (`Vitest` + `fake-indexeddb`) cobrindo gastos, documentos e resumo veterinário
 - [ ] **Fase 5 — Backup JSON, Polimento PWA & Qualidade**
   - Exportar e importar backup completo em JSON
   - Revisão offline, instalação PWA no iOS/Android, acessibilidade e guia de publicação

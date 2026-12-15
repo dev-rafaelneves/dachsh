@@ -14,12 +14,15 @@ import { TodayPage } from './pages/TodayPage';
 import { WeightNutritionPage } from './pages/WeightNutritionPage';
 import { SpineCarePage } from './pages/SpineCarePage';
 import { HealthWalletPage } from './pages/HealthWalletPage';
-import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
+import { ExpensesPage } from './pages/ExpensesPage';
+import { DocumentsPage } from './pages/DocumentsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { VetSummaryModal } from './components/VetSummaryModal';
 import { DachshundMark } from './components/DachshundIllustrations';
 
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('hoje');
+  const [vetSummaryOpen, setVetSummaryOpen] = useState(false);
   const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
@@ -73,37 +76,56 @@ export function App() {
   ).length;
 
   return (
-    <AppShell
-      activeTab={activeTab}
-      onChangeTab={setActiveTab}
-      pet={activePet}
-      petCount={pets.length}
-      urgentHealthCount={urgentHealthCount}
-    >
-      {activeTab === 'hoje' && (
-        <TodayPage pet={activePet} onNavigate={setActiveTab} />
-      )}
-      {activeTab === 'peso' && <WeightNutritionPage pet={activePet} />}
-      {activeTab === 'coluna' && (
-        <SpineCarePage pet={activePet} onNavigate={setActiveTab} />
-      )}
-      {activeTab === 'saude' && <HealthWalletPage pet={activePet} />}
-      {activeTab === 'config' && (
-        <SettingsPage
-          key={activePet.id}
-          activePet={activePet}
-          allPets={pets}
-          theme={theme}
-        />
-      )}
-      {(activeTab === 'gastos' || activeTab === 'docs') && (
-        <ModulePlaceholderPage
-          tab={activeTab}
+    <>
+      <AppShell
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        pet={activePet}
+        petCount={pets.length}
+        urgentHealthCount={urgentHealthCount}
+        onOpenVetSummary={() => setVetSummaryOpen(true)}
+      >
+        {activeTab === 'hoje' && (
+          <TodayPage pet={activePet} onNavigate={setActiveTab} />
+        )}
+        {activeTab === 'peso' && <WeightNutritionPage pet={activePet} />}
+        {activeTab === 'coluna' && (
+          <SpineCarePage
+            pet={activePet}
+            onNavigate={setActiveTab}
+            onOpenVetSummary={() => setVetSummaryOpen(true)}
+          />
+        )}
+        {activeTab === 'saude' && (
+          <HealthWalletPage
+            pet={activePet}
+            onOpenVetSummary={() => setVetSummaryOpen(true)}
+          />
+        )}
+        {activeTab === 'gastos' && <ExpensesPage pet={activePet} />}
+        {activeTab === 'docs' && (
+          <DocumentsPage
+            pet={activePet}
+            onOpenVetSummary={() => setVetSummaryOpen(true)}
+          />
+        )}
+        {activeTab === 'config' && (
+          <SettingsPage
+            key={activePet.id}
+            activePet={activePet}
+            allPets={pets}
+            theme={theme}
+          />
+        )}
+      </AppShell>
+
+      {vetSummaryOpen && (
+        <VetSummaryModal
           pet={activePet}
-          onBackHome={() => setActiveTab('hoje')}
+          onClose={() => setVetSummaryOpen(false)}
         />
       )}
-    </AppShell>
+    </>
   );
 }
 

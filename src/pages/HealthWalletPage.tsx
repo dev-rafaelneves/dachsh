@@ -9,6 +9,7 @@ import {
   Pencil,
   Pill,
   Plus,
+  Printer,
   RefreshCw,
   Shield,
   Stethoscope,
@@ -43,6 +44,7 @@ import { DachshundMark } from '../components/DachshundIllustrations';
 
 interface HealthWalletPageProps {
   pet: PetProfile;
+  onOpenVetSummary?: () => void;
 }
 
 type CategoryFilter = 'all' | HealthCategory;
@@ -92,7 +94,10 @@ function getDueBadgeStyle(kind: DueStatusKind) {
   }
 }
 
-export function HealthWalletPage({ pet }: HealthWalletPageProps) {
+export function HealthWalletPage({
+  pet,
+  onOpenVetSummary,
+}: HealthWalletPageProps) {
   const todayKey = toLocalDateKey();
   const [filter, setFilter] = useState<CategoryFilter>('all');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -250,6 +255,16 @@ export function HealthWalletPage({ pet }: HealthWalletPageProps) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {onOpenVetSummary && (
+            <button
+              type="button"
+              onClick={onOpenVetSummary}
+              className="btn-secondary rounded-xl px-3.5 py-2.5 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Resumo pro Vet</span>
+            </button>
+          )}
           {scheduledRecords.length > 0 && (
             <button
               type="button"

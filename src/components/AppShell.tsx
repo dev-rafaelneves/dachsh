@@ -5,6 +5,7 @@ import {
   FileText,
   HeartPulse,
   MoreHorizontal,
+  Printer,
   Scale,
   Settings,
   Sun,
@@ -42,6 +43,7 @@ interface AppShellProps {
   pet: PetProfile;
   petCount: number;
   urgentHealthCount?: number;
+  onOpenVetSummary?: () => void;
   children: ReactNode;
 }
 
@@ -51,6 +53,7 @@ export function AppShell({
   pet,
   petCount,
   urgentHealthCount = 0,
+  onOpenVetSummary,
   children,
 }: AppShellProps) {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -194,11 +197,22 @@ export function AppShell({
           </nav>
         </div>
 
-        {/* Footer Settings */}
+        {/* Footer Settings & Vet Summary */}
         <div
-          className="pt-4 border-t"
+          className="pt-4 border-t space-y-1"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
+          {onOpenVetSummary && (
+            <button
+              type="button"
+              onClick={onOpenVetSummary}
+              className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer"
+              style={{ color: 'var(--accent-terracotta)' }}
+            >
+              <Printer className="w-4.5 h-4.5 shrink-0" />
+              <span>Resumo pro Vet</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => handleSelectTab('config')}
@@ -399,6 +413,41 @@ export function AppShell({
                     </button>
                   );
                 })}
+                {onOpenVetSummary && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMoreOpen(false);
+                      onOpenVetSummary();
+                    }}
+                    className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl border text-left transition-colors"
+                    style={{
+                      backgroundColor: 'var(--accent-sage-soft)',
+                      borderColor: 'var(--accent-sage)',
+                    }}
+                  >
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        color: 'var(--accent-sage)',
+                      }}
+                    >
+                      <Printer className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="font-semibold text-sm">
+                        Resumo pro Vet (PDF)
+                      </div>
+                      <div
+                        className="text-xs"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        Imprimir ou copiar ficha completa para a consulta
+                      </div>
+                    </div>
+                  </button>
+                )}
               </div>
             </div>
           </div>,

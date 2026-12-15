@@ -10,6 +10,7 @@ import {
   Hospital,
   Pencil,
   Phone,
+  Printer,
   ShieldAlert,
   ShieldCheck,
   Trash2,
@@ -41,6 +42,7 @@ import { DachshundMark } from '../components/DachshundIllustrations';
 interface SpineCarePageProps {
   pet: PetProfile;
   onNavigate: (tab: NavTab) => void;
+  onOpenVetSummary?: () => void;
 }
 
 function getStatusColors(status: SpineStatus) {
@@ -72,7 +74,11 @@ function getStatusColors(status: SpineStatus) {
   }
 }
 
-export function SpineCarePage({ pet, onNavigate }: SpineCarePageProps) {
+export function SpineCarePage({
+  pet,
+  onNavigate,
+  onOpenVetSummary,
+}: SpineCarePageProps) {
   const todayKey = toLocalDateKey();
   const checklistDocId = getSpineChecklistId(pet.id, todayKey);
 
@@ -192,21 +198,33 @@ export function SpineCarePage({ pet, onNavigate }: SpineCarePageProps) {
           </h1>
         </div>
 
-        {latestLog && latestColors && (
-          <div
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold self-start sm:self-auto"
-            style={{
-              backgroundColor: latestColors.bg,
-              color: latestColors.fg,
-            }}
-          >
-            <Activity className="w-4 h-4" />
-            <span>
-              Último status: {SPINE_STATUS_META[latestLog.status].label} ·{' '}
-              {formatFullDateBr(latestLog.recordedAt)}
-            </span>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {latestLog && latestColors && (
+            <div
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold"
+              style={{
+                backgroundColor: latestColors.bg,
+                color: latestColors.fg,
+              }}
+            >
+              <Activity className="w-4 h-4" />
+              <span>
+                Último status: {SPINE_STATUS_META[latestLog.status].label} ·{' '}
+                {formatFullDateBr(latestLog.recordedAt)}
+              </span>
+            </div>
+          )}
+          {onOpenVetSummary && (
+            <button
+              type="button"
+              onClick={onOpenVetSummary}
+              className="btn-secondary rounded-xl px-3.5 py-2 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Printer className="w-4 h-4" />
+              <span>Resumo pro Vet</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Quick Mobility Check-in Card */}
