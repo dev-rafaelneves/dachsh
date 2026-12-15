@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Activity,
   FileText,
@@ -40,6 +41,7 @@ interface AppShellProps {
   onChangeTab: (tab: NavTab) => void;
   pet: PetProfile;
   petCount: number;
+  urgentHealthCount?: number;
   children: ReactNode;
 }
 
@@ -48,6 +50,7 @@ export function AppShell({
   onChangeTab,
   pet,
   petCount,
+  urgentHealthCount = 0,
   children,
 }: AppShellProps) {
   const [moreOpen, setMoreOpen] = useState(false);
@@ -173,7 +176,18 @@ export function AppShell({
                   }}
                 >
                   <Icon className="w-4.5 h-4.5 shrink-0" />
-                  <span>{item.label}</span>
+                  <span className="flex-1 text-left">{item.label}</span>
+                  {item.id === 'saude' && urgentHealthCount > 0 && (
+                    <span
+                      className="text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
+                      style={{
+                        backgroundColor: 'var(--accent-terracotta)',
+                        color: '#FAF6F0',
+                      }}
+                    >
+                      {urgentHealthCount}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -285,109 +299,111 @@ export function AppShell({
       </div>
 
       {/* Mobile "Mais" Drawer */}
-      {moreOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 flex items-end"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mais módulos"
-        >
+      {moreOpen &&
+        createPortal(
           <div
-            className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
-            onClick={() => setMoreOpen(false)}
-          />
-          <div
-            className="relative w-full rounded-t-3xl p-5 pb-safe border-t animate-enter"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-            }}
+            className="lg:hidden fixed inset-0 z-50 flex items-end"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mais módulos"
           >
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="font-editorial text-lg font-semibold">
-                  Mais no Dachsh
-                </h2>
-                <p
-                  className="text-xs"
-                  style={{ color: 'var(--text-secondary)' }}
-                >
-                  Outros módulos e preferências de {pet.name}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setMoreOpen(false)}
-                className="w-9 h-9 rounded-full flex items-center justify-center btn-secondary"
-                aria-label="Fechar menu"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                {
-                  id: 'gastos' as NavTab,
-                  label: 'Gastos do Pet',
-                  desc: 'Ração, vet, banho e resumo mensal',
-                  icon: Wallet,
-                },
-                {
-                  id: 'docs' as NavTab,
-                  label: 'Documentos & Fotos',
-                  desc: 'Carteirinha, exames e evolução',
-                  icon: FileText,
-                },
-                {
-                  id: 'config' as NavTab,
-                  label: 'Configurações & Perfil',
-                  desc: 'Dados do salsicha, tema e outros pets',
-                  icon: Settings,
-                },
-              ].map((entry) => {
-                const Icon = entry.icon;
-                const active = activeTab === entry.id;
-                return (
-                  <button
-                    key={entry.id}
-                    type="button"
-                    onClick={() => handleSelectTab(entry.id)}
-                    className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl border text-left transition-colors"
-                    style={{
-                      backgroundColor: active
-                        ? 'var(--accent-terracotta-soft)'
-                        : 'var(--bg-surface-muted)',
-                      borderColor: active
-                        ? 'var(--accent-terracotta)'
-                        : 'var(--border-subtle)',
-                    }}
+            <div
+              className="fixed inset-0 bg-black/40 backdrop-blur-[2px]"
+              onClick={() => setMoreOpen(false)}
+            />
+            <div
+              className="relative w-full rounded-t-3xl p-5 pb-safe border-t animate-enter"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="font-editorial text-lg font-semibold">
+                    Mais no Dachsh
+                  </h2>
+                  <p
+                    className="text-xs"
+                    style={{ color: 'var(--text-secondary)' }}
                   >
-                    <div
-                      className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                    Outros módulos e preferências de {pet.name}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen(false)}
+                  className="w-9 h-9 rounded-full flex items-center justify-center btn-secondary"
+                  aria-label="Fechar menu"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 gap-2">
+                {[
+                  {
+                    id: 'gastos' as NavTab,
+                    label: 'Gastos do Pet',
+                    desc: 'Ração, vet, banho e resumo mensal',
+                    icon: Wallet,
+                  },
+                  {
+                    id: 'docs' as NavTab,
+                    label: 'Documentos & Fotos',
+                    desc: 'Carteirinha, exames e evolução',
+                    icon: FileText,
+                  },
+                  {
+                    id: 'config' as NavTab,
+                    label: 'Configurações & Perfil',
+                    desc: 'Dados do salsicha, tema e outros pets',
+                    icon: Settings,
+                  },
+                ].map((entry) => {
+                  const Icon = entry.icon;
+                  const active = activeTab === entry.id;
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() => handleSelectTab(entry.id)}
+                      className="w-full flex items-center gap-3.5 p-3.5 rounded-2xl border text-left transition-colors"
                       style={{
-                        backgroundColor: 'var(--bg-surface)',
-                        color: 'var(--accent-terracotta)',
+                        backgroundColor: active
+                          ? 'var(--accent-terracotta-soft)'
+                          : 'var(--bg-surface-muted)',
+                        borderColor: active
+                          ? 'var(--accent-terracotta)'
+                          : 'var(--border-subtle)',
                       }}
                     >
-                      <Icon className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-sm">{entry.label}</div>
                       <div
-                        className="text-xs"
-                        style={{ color: 'var(--text-secondary)' }}
+                        className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: 'var(--bg-surface)',
+                          color: 'var(--accent-terracotta)',
+                        }}
                       >
-                        {entry.desc}
+                        <Icon className="w-5 h-5" />
                       </div>
-                    </div>
-                  </button>
-                );
-              })}
+                      <div>
+                        <div className="font-semibold text-sm">{entry.label}</div>
+                        <div
+                          className="text-xs"
+                          style={{ color: 'var(--text-secondary)' }}
+                        >
+                          {entry.desc}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       {/* Mobile Bottom Navigation */}
       <nav
@@ -417,7 +433,7 @@ export function AppShell({
                 }}
               >
                 <div
-                  className="px-3 py-1 rounded-full transition-colors"
+                  className="relative px-3 py-1 rounded-full transition-colors"
                   style={{
                     backgroundColor: isActive
                       ? 'var(--accent-terracotta-soft)'
@@ -425,6 +441,13 @@ export function AppShell({
                   }}
                 >
                   <Icon className="w-5 h-5" />
+                  {item.id === 'saude' && urgentHealthCount > 0 && (
+                    <span
+                      className="absolute -top-0.5 right-1 w-2.5 h-2.5 rounded-full"
+                      style={{ backgroundColor: 'var(--accent-terracotta)' }}
+                      aria-label={`${urgentHealthCount} lembretes urgentes`}
+                    />
+                  )}
                 </div>
                 <span className="text-[11px] font-semibold">
                   {item.shortLabel}

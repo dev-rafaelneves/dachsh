@@ -7,10 +7,13 @@ import {
 } from './db/database';
 import type { NavTab } from './types/dachsh';
 import { useThemeEffect } from './hooks/useTheme';
+import { getUrgentHealthAlerts } from './utils/healthHelpers';
 import { OnboardingPage } from './pages/OnboardingPage';
 import { AppShell } from './components/AppShell';
 import { TodayPage } from './pages/TodayPage';
 import { WeightNutritionPage } from './pages/WeightNutritionPage';
+import { SpineCarePage } from './pages/SpineCarePage';
+import { HealthWalletPage } from './pages/HealthWalletPage';
 import { ModulePlaceholderPage } from './pages/ModulePlaceholderPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { DachshundMark } from './components/DachshundIllustrations';
@@ -25,6 +28,16 @@ export function App() {
 
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const pets = useLiveQuery(() => db.pets.orderBy('createdAt').toArray(), []);
+
+  const activePet =
+    pets && settings
+      ? pets.find((p) => p.id === settings.activePetId) ?? pets[0] ?? null
+      : null;
+
+  const activeHealthRecords = useLiveQuery(async () => {
+    if (!activePet) return [];
+    return db.healthRecords.where('petId').equals(activePet.id).toArray();
+  }, [activePet?.id]);
 
   const theme = settings?.theme ?? DEFAULT_APP_SETTINGS.theme;
   useThemeEffect(theme);
@@ -51,12 +64,13 @@ export function App() {
     );
   }
 
-  const activePet =
-    pets.find((p) => p.id === settings.activePetId) ?? pets[0] ?? null;
-
   if (!activePet || !settings.onboardingCompleted) {
     return <OnboardingPage onComplete={() => setActiveTab('hoje')} />;
   }
+
+  const urgentHealthCount = getUrgentHealthAlerts(
+    activeHealthRecords ?? []
+  ).length;
 
   return (
     <AppShell
@@ -64,11 +78,16 @@ export function App() {
       onChangeTab={setActiveTab}
       pet={activePet}
       petCount={pets.length}
+      urgentHealthCount={urgentHealthCount}
     >
       {activeTab === 'hoje' && (
         <TodayPage pet={activePet} onNavigate={setActiveTab} />
       )}
       {activeTab === 'peso' && <WeightNutritionPage pet={activePet} />}
+      {activeTab === 'coluna' && (
+        <SpineCarePage pet={activePet} onNavigate={setActiveTab} />
+      )}
+      {activeTab === 'saude' && <HealthWalletPage pet={activePet} />}
       {activeTab === 'config' && (
         <SettingsPage
           key={activePet.id}
@@ -77,15 +96,13 @@ export function App() {
           theme={theme}
         />
       )}
-      {activeTab !== 'hoje' &&
-        activeTab !== 'peso' &&
-        activeTab !== 'config' && (
-          <ModulePlaceholderPage
-            tab={activeTab}
-            pet={activePet}
-            onBackHome={() => setActiveTab('hoje')}
-          />
-        )}
+      {(activeTab === 'gastos' || activeTab === 'docs') && (
+        <ModulePlaceholderPage
+          tab={activeTab}
+          pet={activePet}
+          onBackHome={() => setActiveTab('hoje')}
+        />
+      )}
     </AppShell>
   );
 }

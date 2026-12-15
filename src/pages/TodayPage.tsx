@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   Activity,
+  AlertTriangle,
   Bone,
   CalendarClock,
+  CalendarPlus,
   ChevronLeft,
   ChevronRight,
   Droplets,
@@ -43,6 +45,11 @@ import {
   computeWeightMetrics,
   summarizeDayRoutine,
 } from '../utils/nutritionHelpers';
+import {
+  SPINE_STATUS_META,
+  getUrgentHealthAlerts,
+} from '../utils/healthHelpers';
+import { downloadIcsFile } from '../utils/icsHelpers';
 import { formatKg, formatPetAge } from '../utils/petHelpers';
 import { DachshundMark } from '../components/DachshundIllustrations';
 import {
@@ -146,15 +153,21 @@ export function TodayPage({ pet, onNavigate }: TodayPageProps) {
     return logs[logs.length - 1];
   }, [pet.id]);
 
-  const upcomingHealth = useLiveQuery(async () => {
-    const records = await db.healthRecords
-      .where('petId')
-      .equals(pet.id)
-      .toArray();
-    return records
+  const healthRecords = useLiveQuery(
+    () => db.healthRecords.where('petId').equals(pet.id).toArray(),
+    [pet.id]
+  );
+
+  const urgentHealthAlerts = useMemo(
+    () => getUrgentHealthAlerts(healthRecords ?? [], todayKey, 7),
+    [healthRecords, todayKey]
+  );
+
+  const upcomingHealth = useMemo(() => {
+    return (healthRecords ?? [])
       .filter((r) => Boolean(r.nextDueDate))
       .sort((a, b) => (a.nextDueDate! > b.nextDueDate! ? 1 : -1))[0];
-  }, [pet.id]);
+  }, [healthRecords]);
 
   const dayLogs = useMemo(() => {
     if (!allDailyLogs) return [];
@@ -390,6 +403,122 @@ export function TodayPage({ pet, onNavigate }: TodayPageProps) {
         </div>
       </section>
 
+      {/* Urgent Health & Spine Alert Banners */}
+      {(urgentHealthAlerts.length > 0 ||
+        latestSpineLog?.status === 'desconforto' ||
+        latestSpineLog?.status === 'alerta') && (
+        <section className="space-y-2.5">
+          {(latestSpineLog?.status === 'desconforto' ||
+            latestSpineLog?.status === 'alerta') && (
+            <div
+              className="card-dachsh p-4 border-l-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              style={{
+                borderLeftColor: 'var(--accent-terracotta-strong)',
+                backgroundColor: 'var(--accent-terracotta-soft)',
+              }}
+            >
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle
+                  className="w-5 h-5 shrink-0 mt-0.5"
+                  style={{ color: 'var(--accent-terracotta-strong)' }}
+                />
+                <div className="text-xs sm:text-sm">
+                  <div
+                    className="font-semibold"
+                    style={{ color: 'var(--accent-terracotta-strong)' }}
+                  >
+                    Atenção com a coluna ({SPINE_STATUS_META[latestSpineLog.status].label})
+                  </div>
+                  <div style={{ color: 'var(--text-primary)' }}>
+                    {latestSpineLog.symptoms.length > 0
+                      ? `Sinais registrados: ${latestSpineLog.symptoms.join(', ')}.`
+                      : latestSpineLog.notes || 'Acompanhe a mobilidade e evite pulos/escadas.'}
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate('coluna')}
+                className="btn-primary rounded-xl px-3.5 py-2 text-xs font-semibold shrink-0 self-start sm:self-center cursor-pointer"
+              >
+                Abrir Coluna (IVDD)
+              </button>
+            </div>
+          )}
+
+          {urgentHealthAlerts.length > 0 && (
+            <div
+              className="card-dachsh p-4 border-l-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              style={{
+                borderLeftColor:
+                  urgentHealthAlerts[0].due.kind === 'overdue'
+                    ? 'var(--accent-terracotta)'
+                    : 'var(--accent-caramel)',
+                backgroundColor: 'var(--bg-surface-elevated)',
+              }}
+            >
+              <div className="flex items-start gap-2.5 min-w-0">
+                <CalendarClock
+                  className="w-5 h-5 shrink-0 mt-0.5"
+                  style={{ color: 'var(--accent-terracotta)' }}
+                />
+                <div className="min-w-0 text-xs sm:text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-semibold truncate">
+                      {urgentHealthAlerts[0].record.title}
+                    </span>
+                    <span
+                      className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                      style={{
+                        backgroundColor:
+                          urgentHealthAlerts[0].due.kind === 'overdue'
+                            ? 'var(--accent-terracotta)'
+                            : 'var(--accent-caramel-soft)',
+                        color:
+                          urgentHealthAlerts[0].due.kind === 'overdue'
+                            ? '#FAF6F0'
+                            : 'var(--accent-terracotta-strong)',
+                      }}
+                    >
+                      {urgentHealthAlerts[0].due.label}
+                    </span>
+                  </div>
+                  {urgentHealthAlerts.length > 1 && (
+                    <div
+                      className="text-xs mt-0.5"
+                      style={{ color: 'var(--text-secondary)' }}
+                    >
+                      + {urgentHealthAlerts.length - 1} outro(s) lembrete(s) próximo(s)
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 shrink-0 self-start sm:self-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    downloadIcsFile([urgentHealthAlerts[0].record], pet)
+                  }
+                  className="btn-secondary rounded-xl px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  title="Adicionar à agenda (.ics)"
+                >
+                  <CalendarPlus className="w-3.5 h-3.5" />
+                  <span>.ics</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('saude')}
+                  className="btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                >
+                  Ver carteira
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
       {/* Daily Summary Strip */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {/* Food Progress */}
@@ -530,10 +659,13 @@ export function TodayPage({ pet, onNavigate }: TodayPageProps) {
             {summary.peeCount} xixi · {summary.poopCount} cocô
           </div>
           <div
-            className="text-[11px] mt-2 capitalize truncate"
+            className="text-[11px] mt-2 truncate"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Coluna: {latestSpineLog ? latestSpineLog.status : 'sem check-in'}
+            Coluna:{' '}
+            {latestSpineLog
+              ? SPINE_STATUS_META[latestSpineLog.status].label
+              : 'sem check-in'}
           </div>
         </button>
       </section>

@@ -3,13 +3,13 @@ import type { NavTab, PetProfile } from '../types/dachsh';
 import { DachshundHeroIllustration } from '../components/DachshundIllustrations';
 
 interface ModulePlaceholderPageProps {
-  tab: Exclude<NavTab, 'hoje' | 'peso' | 'config'>;
+  tab: Exclude<NavTab, 'hoje' | 'peso' | 'coluna' | 'saude' | 'config'>;
   pet: PetProfile;
   onBackHome: () => void;
 }
 
 const MODULE_META: Record<
-  Exclude<NavTab, 'hoje' | 'peso' | 'config'>,
+  Exclude<NavTab, 'hoje' | 'peso' | 'coluna' | 'saude' | 'config'>,
   {
     phase: string;
     title: string;
@@ -17,28 +17,6 @@ const MODULE_META: Record<
     highlights: string[];
   }
 > = {
-  coluna: {
-    phase: 'Fase 3 do Roadmap',
-    title: 'Saúde da Coluna (IVDD)',
-    description:
-      'Prevenção e monitoramento sob medida para a coluna longa do Dachshund, com check-in diário e guia de sinais de alerta.',
-    highlights: [
-      'Check-in de mobilidade (Normal / Rígido / Desconforto / Alerta)',
-      'Registro de sinais específicos e checklist preventivo de rampas/pulos',
-      'Guia rápido de emergência e botão "Resumo pro Vet" (PDF)',
-    ],
-  },
-  saude: {
-    phase: 'Fase 3 do Roadmap',
-    title: 'Carteira de Saúde & Lembretes',
-    description:
-      'Centralize vacinas, vermífugo, antipulgas/carrapatos, medicações e consultas veterinárias com avisos de vencimento.',
-    highlights: [
-      'Alertas destacados para itens vencendo ou atrasados',
-      'Exportação .ics ("Adicionar à Agenda") para Google e Apple Agenda',
-      'Histórico completo organizado por categoria',
-    ],
-  },
   gastos: {
     phase: 'Fase 4 do Roadmap',
     title: 'Gastos do Pet',
@@ -58,7 +36,7 @@ const MODULE_META: Record<
     highlights: [
       'Armazenamento local no IndexedDB com compressão automática',
       'Filtros por Carteirinha, Exames, Receitas e Evolução',
-      'Visualizador rápido para mostrar ao veterinário',
+      'Visualizador rápido + "Resumo pro Vet" imprimível/PDF',
     ],
   },
 };
