@@ -23,6 +23,7 @@ Plano faseado para construir o **Dachsh** (PWA mobile-first, 100% local-first, f
   - Gastos do pet por categoria, seletor mensal/acumulado, comparativo com mês anterior e distribuição visual
   - "Resumo pro Vet" imprimível / salvar em PDF (`@media print`) + cópia em texto para WhatsApp, acessível em 1 toque
   - Testes automatizados (`Vitest` + `fake-indexeddb`) cobrindo gastos, documentos e resumo veterinário
-- [ ] **Fase 5 — Backup JSON, Polimento PWA & Qualidade**
-  - Exportar e importar backup completo em JSON
-  - Revisão offline, instalação PWA no iOS/Android, acessibilidade e guia de publicação
+- [x] **Fase 5 — Backup JSON, Polimento PWA & Qualidade** *(concluída — v1.0.0)*
+  - Exportar e importar backup completo em JSON (incluindo fotos e PDFs) com validação, pré-visualização, confirmação segura e restauração também no onboarding
+  - Indicador discreto de modo offline, guia de instalação PWA (iOS Safari / Android Chrome), atalho `Esc` nos modais, foco acessível `:focus-visible` e otimização de chunks do bundle
+  - Testes automatizados de round-trip completo (`Vitest` + `fake-indexeddb`), QA desktop + mobile (`390x844`) e publicação `v1.0.0` no GitHub Pages

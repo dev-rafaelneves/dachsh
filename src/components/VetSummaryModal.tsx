@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Check, Copy, Printer, X } from 'lucide-react';
 import { db } from '../db/database';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import {
   DACHSHUND_COAT_LABELS,
   DACHSHUND_SIZE_PRESETS,
@@ -34,6 +35,7 @@ interface VetSummaryModalProps {
 export function VetSummaryModal({ pet, onClose }: VetSummaryModalProps) {
   const todayKey = toLocalDateKey();
   const [copied, setCopied] = useState(false);
+  useEscapeKey(true, onClose);
 
   const weightLogs = useLiveQuery(
     () => db.weightLogs.where('petId').equals(pet.id).toArray(),

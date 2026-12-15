@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import type { DailyLog, DailyLogType } from '../types/dachsh';
+import { useEscapeKey } from '../hooks/useEscapeKey';
 import {
   buildIsoForLocalDate,
   toLocalDatetimeInputValue,
@@ -115,6 +116,8 @@ export function DailyLogModal({
   );
   const [notes, setNotes] = useState(initialLog?.notes ?? '');
   const [saving, setSaving] = useState(false);
+
+  useEscapeKey(true, onClose);
 
   const meta = DAILY_LOG_TYPE_META[type];
 

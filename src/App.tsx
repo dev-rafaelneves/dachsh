@@ -29,6 +29,10 @@ export function App() {
     ensureAppSettings().finally(() => setInitialized(true));
   }, []);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [activeTab]);
+
   const settings = useLiveQuery(() => db.settings.get('app'), []);
   const pets = useLiveQuery(() => db.pets.orderBy('createdAt').toArray(), []);
 

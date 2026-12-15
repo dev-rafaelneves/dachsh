@@ -736,8 +736,9 @@ export function WeightNutritionPage({ pet }: WeightNutritionPageProps) {
               style={{ color: 'var(--text-secondary)' }}
             >
               {metrics.sortedDesc.length}{' '}
-              {metrics.sortedDesc.length === 1 ? 'registro' : 'registros'}{' '}
-              salvos offline
+              {metrics.sortedDesc.length === 1
+                ? 'registro salvo offline'
+                : 'registros salvos offline'}
             </p>
           </div>
         </div>

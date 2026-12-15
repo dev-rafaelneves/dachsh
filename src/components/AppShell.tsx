@@ -15,6 +15,7 @@ import {
 import type { NavTab, PetProfile } from '../types/dachsh';
 import { DACHSHUND_SIZE_PRESETS } from '../types/dachsh';
 import { DachshundMark } from './DachshundIllustrations';
+import { OfflineBanner } from './OfflineBanner';
 import { formatPetAge } from '../utils/petHelpers';
 
 interface NavItem {
@@ -308,6 +309,7 @@ export function AppShell({
 
         {/* Page Container */}
         <main className="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-10 py-6 pb-28 lg:pb-12">
+          <OfflineBanner />
           {children}
         </main>
       </div>

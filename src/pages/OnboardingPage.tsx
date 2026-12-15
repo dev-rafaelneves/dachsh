@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Camera, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Camera, Sparkles, ArrowRight, ShieldCheck, Upload } from 'lucide-react';
 import {
   DACHSHUND_COAT_LABELS,
   DACHSHUND_SIZE_PRESETS,
@@ -7,6 +7,10 @@ import {
   type DachshundSize,
 } from '../types/dachsh';
 import { createPetWithInitialWeight } from '../db/database';
+import {
+  parseAndValidateBackupJson,
+  restoreDachshBackup,
+} from '../db/backupRepo';
 import { loadDemoDachshundData } from '../db/seedDemoData';
 import { compressImageFileToDataUrl } from '../utils/petHelpers';
 import {
@@ -27,8 +31,10 @@ export function OnboardingPage({ onComplete }: OnboardingPageProps) {
   const [photoDataUrl, setPhotoDataUrl] = useState<string | undefined>();
   const [submitting, setSubmitting] = useState(false);
   const [loadingDemo, setLoadingDemo] = useState(false);
+  const [restoringBackup, setRestoringBackup] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const backupInputRef = useRef<HTMLInputElement>(null);
 
   const selectedPreset = DACHSHUND_SIZE_PRESETS[size];
 
@@ -101,6 +107,31 @@ export function OnboardingPage({ onComplete }: OnboardingPageProps) {
     }
   };
 
+  const handleRestoreFromOnboarding = async (
+    e: ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setRestoringBackup(true);
+    setError(null);
+    try {
+      const text = await file.text();
+      const parsed = parseAndValidateBackupJson(text);
+      if (!parsed.ok) {
+        setError(parsed.error);
+        return;
+      }
+      await restoreDachshBackup(parsed.backup);
+      onComplete();
+    } catch {
+      setError('Não foi possível restaurar o arquivo de backup.');
+    } finally {
+      setRestoringBackup(false);
+    }
+  };
+
   return (
     <div className="min-h-dvh px-4 py-8 sm:py-12 flex items-center justify-center">
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start animate-enter">
@@ -150,22 +181,45 @@ export function OnboardingPage({ onComplete }: OnboardingPageProps) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLoadDemo}
-            disabled={loadingDemo || submitting}
-            className="w-full btn-secondary rounded-2xl px-4 py-3.5 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Sparkles
-              className="w-4 h-4"
-              style={{ color: 'var(--accent-terracotta)' }}
+          <div className="space-y-2.5">
+            <button
+              type="button"
+              onClick={handleLoadDemo}
+              disabled={loadingDemo || submitting || restoringBackup}
+              className="w-full btn-secondary rounded-2xl px-4 py-3.5 text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Sparkles
+                className="w-4 h-4"
+                style={{ color: 'var(--accent-terracotta)' }}
+              />
+              <span>
+                {loadingDemo
+                  ? 'Preparando dados do Bento...'
+                  : 'Testar com dados de exemplo (Bento)'}
+              </span>
+            </button>
+
+            <input
+              ref={backupInputRef}
+              type="file"
+              accept="application/json,.json"
+              onChange={handleRestoreFromOnboarding}
+              className="hidden"
             />
-            <span>
-              {loadingDemo
-                ? 'Preparando dados do Bento...'
-                : 'Testar com dados de exemplo (Bento)'}
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={() => backupInputRef.current?.click()}
+              disabled={loadingDemo || submitting || restoringBackup}
+              className="w-full btn-secondary rounded-2xl px-4 py-3 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>
+                {restoringBackup
+                  ? 'Restaurando backup...'
+                  : 'Já tem backup? Restaurar arquivo (.json)'}
+              </span>
+            </button>
+          </div>
         </section>
 
         {/* Right Form Column */}
